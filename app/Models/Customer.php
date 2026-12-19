@@ -21,4 +21,9 @@ class Customer extends Model
  ->orWhere('email', 'like', "%{$term}%");
  });
  }
+
+    public function orders()
+    {
+    return $this->hasMany(\App\Models\Order::class);
+    }
 }

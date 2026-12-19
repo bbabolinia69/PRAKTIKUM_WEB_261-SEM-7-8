@@ -10,6 +10,9 @@ use App\Http\Controllers\ServiceCategoryController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\BranchPriceController;
 
+use App\Http\Controllers\OrderController;
+
+
 Route::get('/', function () {
  return auth()->check()
  ? redirect()->route('dashboard')
@@ -28,5 +31,12 @@ Route::middleware(['auth', 'branch.active'])->group(function () {
 
  // Pelanggan (kasir juga boleh)
  Route::resource('customers', CustomerController::class)->except(['show']);
+
+//  orders
+Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+Route::get('/orders/create', [OrderController::class, 'create'])->name('orders.create');
+Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
+Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+Route::get('/orders/{order}/print', [OrderController::class, 'print'])->name('orders.print');
 });
 require __DIR__.'/auth.php';

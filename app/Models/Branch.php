@@ -21,4 +21,9 @@ class Branch extends Model
     ->withPivot('is_default')
     ->withTimestamps();
     }
+
+        public function orders()
+    {
+    return $this->hasMany(\App\Models\Order::class);
+    }
 }
