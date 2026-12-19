@@ -102,3 +102,39 @@ hover:underline">← Kembali</a>
  </div>
  </div>
 @endsection
+
+@php
+    $statusService = app(\App\Services\ItemStatusService::class);
+    $labels = \App\Services\ItemStatusService::LABELS;
+@endphp
+
+<div class="bg-white rounded shadow p-4 mb-4">
+    <h2 class="font-semibold mb-2">Status Produksi</h2>
+    <div class="space-y-2">
+        @foreach($order->items as $item)
+            @php
+                $stages = $statusService->stagesFor($item);
+                $idx = array_search($item->status, $stages, true);
+            @endphp
+            <div class="flex items-center gap-3 text-xs">
+                <div class="w-56 shrink-0">
+                    <div class="font-medium">{{ $item->service_name_snapshot }}</div>
+                    <div class="text-gray-500">
+                        {{ rtrim(rtrim(number_format($item->quantity, 3, '.', ','), '0'), '.') }}
+                        {{ $item->unit_snapshot }}
+                    </div>
+                </div>
+                <div class="flex gap-1 overflow-x-auto flex-1">
+                    @foreach($stages as $i => $stage)
+                        <span class="text-[10px] px-2 py-1 rounded whitespace-nowrap
+                            {{ $i === $idx ? 'bg-blue-600 text-white font-semibold' : ($i < $idx ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-500') }}">
+                            {{ $labels[$stage] ?? $stage }}
+                        </span>
+                    @endforeach
+                </div>
+                <a href="{{ route('production.show', $order) }}"
+                   class="text-blue-600 underline shrink-0">Kelola</a>
+            </div>
+        @endforeach
+    </div>
+</div>

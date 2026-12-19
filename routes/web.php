@@ -12,6 +12,8 @@ use App\Http\Controllers\BranchPriceController;
 
 use App\Http\Controllers\OrderController;
 
+use App\Http\Controllers\ProductionController;
+
 
 Route::get('/', function () {
  return auth()->check()
@@ -38,5 +40,13 @@ Route::get('/orders/create', [OrderController::class, 'create'])->name('orders.c
 Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
 Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
 Route::get('/orders/{order}/print', [OrderController::class, 'print'])->name('orders.print');
+
+// produck
+Route::get('/production', [ProductionController::class, 'index'])->name('production.index');
+Route::get('/production/orders/{order}', [ProductionController::class, 'show'])->name('production.show');
+Route::post('/production/orders/{order}/items/{item}/advance', [ProductionController::class, 'advance'])->name('production.advance');
+Route::post('/production/orders/{order}/items/{item}/regress', [ProductionController::class, 'regress'])->name('production.regress');
+Route::post('/production/orders/{order}/handover', [ProductionController::class, 'handover'])->name('production.handover');
+
 });
 require __DIR__.'/auth.php';
