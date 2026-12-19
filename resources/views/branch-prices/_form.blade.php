@@ -36,7 +36,7 @@
  <div>
  <label class="block text-sm font-medium">Berlaku Mulai</label>
  <input type="datetime-local" name="effective_from" required
- value="{{ old('effective_from', isset($price) ? $price->effective_from->format('Ym-d\TH:i') : now()->format('Y-m-d\TH:i')) }}"
+ value="{{ old('effective_from', isset($price) ? $price->effective_from->format('Y-m-d\TH:i') : now()->format('Y-m-d\TH:i')) }}"
  class="w-full border-gray-300 rounded">
  </div>
  <div>

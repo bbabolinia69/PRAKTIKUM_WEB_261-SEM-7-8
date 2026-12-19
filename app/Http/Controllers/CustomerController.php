@@ -6,6 +6,11 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 class CustomerController extends Controller
 {
+ public function __construct()
+ {
+ $role = auth()->user()?->role?->name;
+ abort_unless(in_array($role, ['owner', 'admin_cabang', 'kasir'], true), 403);
+ }
  public function index(Request $request)
  {
  $customers = Customer::query()

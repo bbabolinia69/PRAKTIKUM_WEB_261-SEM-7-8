@@ -3,7 +3,7 @@
  $user = auth()->user();
  $branches = $user->isOwner()
  ? \App\Models\Branch::where('is_active', true)->orderBy('name')->get()
- : $user->branches()->orderBy('name')->get();
+ : $user->branches()->where('branches.is_active', true)->orderBy('name')->get();
  $activeId = session('active_branch_id');
 @endphp
 @if($branches->count() > 1)

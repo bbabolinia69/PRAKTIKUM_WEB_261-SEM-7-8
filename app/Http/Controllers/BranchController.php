@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+use App\Models\Branch;
 use App\Services\BranchContext;
 use Illuminate\Http\Request;
 class BranchController extends Controller
@@ -12,6 +13,9 @@ class BranchController extends Controller
  'branch_id' => ['required', 'integer', 'exists:branches,id'],
  ]);
  $branchId = (int) $data['branch_id'];
+ if (! Branch::whereKey($branchId)->where('is_active', true)->exists()) {
+ abort(422, 'Cabang yang dipilih tidak aktif.');
+ }
  if (!$this->branchContext->userCanAccess($branchId)) {
  abort(403, 'Anda tidak memiliki akses ke cabang tersebut.');
  }

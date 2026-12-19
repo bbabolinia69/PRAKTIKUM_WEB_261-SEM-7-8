@@ -28,7 +28,7 @@
  Master Data
 </div>
 <a href="{{ route('service-categories.index') }}"
- class="block px-3 py-2 rounded hover:bg-slate-700 {{ request()->routeIs('servicecategories.*') ? 'bg-slate-700' : '' }}">
+ class="block px-3 py-2 rounded hover:bg-slate-700 {{ request()->routeIs('service-categories.*') ? 'bg-slate-700' : '' }}">
  Kategori Layanan
 </a>
 <a href="{{ route('services.index') }}"
@@ -37,11 +37,11 @@
  Layanan
 </a>
 <a href="{{ route('branch-prices.index') }}"
- class="block px-3 py-2 rounded hover:bg-slate-700 {{ request()->routeIs('branchprices.*') ? 'bg-slate-700' : '' }}">
+ class="block px-3 py-2 rounded hover:bg-slate-700 {{ request()->routeIs('branch-prices.*') ? 'bg-slate-700' : '' }}">
  Harga Cabang
 </a>
 <a href="{{ route('payment-methods.index') }}"
- class="block px-3 py-2 rounded hover:bg-slate-700 {{ request()->routeIs('paymentmethods.*') ? 'bg-slate-700' : '' }}">
+ class="block px-3 py-2 rounded hover:bg-slate-700 {{ request()->routeIs('payment-methods.*') ? 'bg-slate-700' : '' }}">
  Metode Pembayaran
 </a>
 <a href="{{ route('customers.index') }}"
@@ -87,6 +87,13 @@ mb-4 text-sm">
  <div class="bg-red-100 border border-red-300 text-red-800 p-3 rounded mb-4
 text-sm">
  {{ session('error') }}
+ </div>
+ @endif
+ @if($errors->any())
+ <div class="bg-red-100 border border-red-300 text-red-800 p-3 rounded mb-4 text-sm">
+ <ul class="list-disc list-inside">
+ @foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach
+ </ul>
  </div>
  @endif
  @yield('content')

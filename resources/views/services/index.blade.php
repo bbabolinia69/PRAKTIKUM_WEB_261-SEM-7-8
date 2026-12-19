@@ -16,7 +16,7 @@ text-sm">
  <select name="category_id" class="border-gray-300 rounded px-2 py-1">
  <option value="">Semua kategori</option>
  @foreach($categories as $cat)
- option value="{{ $cat->id }}" @selected(request('category_id') == $cat->id)>
+ <option value="{{ $cat->id }}" @selected(request('category_id') == $cat->id)>
  {{ $cat->name }}
  </option>
  @endforeach

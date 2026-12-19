@@ -4,17 +4,19 @@ namespace App\Http\Controllers;
 use App\Models\Branch;
 use App\Models\BranchServicePrice;
 use App\Models\Service;
+use App\Services\BranchContext;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 class BranchPriceController extends Controller
 {
- public function __construct()
+ public function __construct(private BranchContext $branchContext)
  {
  $this->authorizeMasterData();
  }
  public function index(Request $request)
  {
  $branchId = $request->input('branch_id', session('active_branch_id'));
+ $this->ensureBranchAccess((int) $branchId);
  $prices = BranchServicePrice::with(['branch', 'service'])
  ->when($branchId, fn($q, $id) => $q->where('branch_id', $id))
  ->orderByDesc('effective_from')
@@ -22,20 +24,21 @@ class BranchPriceController extends Controller
  ->withQueryString();
  return view('branch-prices.index', [
  'prices' => $prices,
- 'branches' => Branch::orderBy('name')->get(),
+ 'branches' => $this->availableBranches(),
  'selectedBranchId' => $branchId,
  ]);
  }
  public function create()
  {
  return view('branch-prices.create', [
- 'branches' => Branch::where('is_active', true)->orderBy('name')->get(),
+ 'branches' => $this->availableBranches(true),
  'services' => Service::where('is_active', true)->orderBy('name')->get(),
  ]);
  }
  public function store(Request $request)
  {
  $data = $this->validated($request);
+ $this->ensureBranchAccess((int) $data['branch_id']);
  BranchServicePrice::create($data);
  return redirect()->route('branch-prices.index',
  ['branch_id' => $data['branch_id']])
@@ -43,15 +46,17 @@ class BranchPriceController extends Controller
  }
  public function edit(BranchServicePrice $branchPrice)
  {
+ $this->ensureBranchAccess($branchPrice->branch_id);
  return view('branch-prices.edit', [
  'price' => $branchPrice,
- 'branches' => Branch::orderBy('name')->get(),
+ 'branches' => $this->availableBranches(),
  'services' => Service::orderBy('name')->get(),
  ]);
  }
  public function update(Request $request, BranchServicePrice $branchPrice)
  {
  $data = $this->validated($request, $branchPrice);
+ $this->ensureBranchAccess((int) $data['branch_id']);
  $branchPrice->update($data);
  return redirect()->route('branch-prices.index',
  ['branch_id' => $data['branch_id']])
@@ -59,6 +64,7 @@ class BranchPriceController extends Controller
  }
  public function destroy(BranchServicePrice $branchPrice)
  {
+ $this->ensureBranchAccess($branchPrice->branch_id);
  $branchId = $branchPrice->branch_id;
  $branchPrice->delete();
  return redirect()->route('branch-prices.index', ['branch_id' => $branchId])
@@ -97,9 +103,26 @@ class BranchPriceController extends Controller
  })
  ->exists();
  if ($overlap) {
- abort(422, 'Sudah ada harga cabang yang berlaku pada rentang tanggal tersebut.');
+ throw ValidationException::withMessages([
+ 'effective_from' => 'Sudah ada harga cabang yang berlaku pada rentang tanggal tersebut.',
+ ]);
  }
  return $data;
+ }
+ private function availableBranches(bool $activeOnly = false)
+ {
+ $query = Branch::query()->orderBy('name');
+ if ($activeOnly) {
+ $query->where('is_active', true);
+ }
+ if (! auth()->user()->isOwner()) {
+ $query->whereIn('id', auth()->user()->branches()->pluck('branches.id'));
+ }
+ return $query->get();
+ }
+ private function ensureBranchAccess(int $branchId): void
+ {
+ abort_unless($branchId > 0 && $this->branchContext->userCanAccess($branchId), 403);
  }
  private function authorizeMasterData(): void
  {
