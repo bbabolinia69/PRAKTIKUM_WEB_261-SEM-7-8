@@ -23,6 +23,34 @@
  <div class="px-3 pt-4 pb-1 text-xs uppercase tracking-wide text-slate-400">
  Modul Berikutnya
  </div>
+
+<div class="px-3 pt-4 pb-1 text-xs uppercase tracking-wide text-slate-400">
+ Master Data
+</div>
+<a href="{{ route('service-categories.index') }}"
+ class="block px-3 py-2 rounded hover:bg-slate-700 {{ request()->routeIs('servicecategories.*') ? 'bg-slate-700' : '' }}">
+ Kategori Layanan
+</a>
+<a href="{{ route('services.index') }}"
+ class="block px-3 py-2 rounded hover:bg-slate-700 {{ request()->routeIs('services.*') ?
+'bg-slate-700' : '' }}">
+ Layanan
+</a>
+<a href="{{ route('branch-prices.index') }}"
+ class="block px-3 py-2 rounded hover:bg-slate-700 {{ request()->routeIs('branchprices.*') ? 'bg-slate-700' : '' }}">
+ Harga Cabang
+</a>
+<a href="{{ route('payment-methods.index') }}"
+ class="block px-3 py-2 rounded hover:bg-slate-700 {{ request()->routeIs('paymentmethods.*') ? 'bg-slate-700' : '' }}">
+ Metode Pembayaran
+</a>
+<a href="{{ route('customers.index') }}"
+ class="block px-3 py-2 rounded hover:bg-slate-700 {{ request()->routeIs('customers.*')
+? 'bg-slate-700' : '' }}">
+ Pelanggan
+</a>
+
+
  <span class="block px-3 py-2 text-slate-500 text-xs">
  Kasir & Order, Produksi, Pembayaran, Pelanggan, Laporan
  </span>
